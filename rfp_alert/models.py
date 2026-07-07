@@ -35,9 +35,9 @@ SuggestedResponse = Literal["bid", "respond_to_shape", "monitor", "skip"]
 @dataclass
 class EnrichedOpportunity:
     opportunity: Opportunity
-    summary: str
-    relevance_score: int  # 0-5
-    relevance_reasoning: str
+    summary: Optional[str]
+    relevance_score: Optional[int]  # 0-5, None if enrichment skipped
+    relevance_reasoning: Optional[str]
     suggested_response: SuggestedResponse
     urgent: bool = False
     owner: Optional[dict] = None  # {"owner_name": str, "slack_user_id": str}

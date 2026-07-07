@@ -21,9 +21,13 @@ def format_digest(enriched: list[EnrichedOpportunity]) -> str:
     ]
     for agency in sorted(by_agency):
         lines.append(f"*{agency}*")
-        for e in sorted(by_agency[agency], key=lambda x: -x.relevance_score):
+        for e in sorted(
+            by_agency[agency],
+            key=lambda x: (x.relevance_score if x.relevance_score is not None else -1),
+            reverse=True,
+        ):
             lines.append(_format_line(e))
-            lines.append(f"    _{e.summary}_")
+            lines.append(f"    _{e.summary if e.summary is not None else '(not enriched)'}_")
         lines.append("")
     return "\n".join(lines)
 
@@ -33,8 +37,9 @@ def _format_line(e: EnrichedOpportunity) -> str:
     due = opp.response_due_date.isoformat() if opp.response_due_date else "n/a"
     urgent = " ⚠️URGENT" if e.urgent else ""
     owner = f" — owner: @{e.owner['owner_name']}" if e.owner else ""
+    score = e.relevance_score if e.relevance_score is not None else "?"
     return (
-        f"  [{e.relevance_score}/5] *{opp.title}* ({opp.notice_type}) — due {due}{urgent}"
+        f"  [{score}/5] *{opp.title}* ({opp.notice_type}) — due {due}{urgent}"
         f" — <{opp.url}|view>{owner} — _suggested: {e.suggested_response}_"
     )
 
@@ -47,7 +52,8 @@ def format_dm(e: EnrichedOpportunity) -> str:
         f"New {opp.notice_type} in your patch:{urgent}\n"
         f"*{opp.title}*\n"
         f"{opp.agency} / {opp.sub_agency} — due {due}\n"
-        f"[{e.relevance_score}/5] {e.summary}\n"
+        f"[{e.relevance_score if e.relevance_score is not None else '?'}/5] "
+        f"{e.summary if e.summary is not None else '(not enriched)'}\n"
         f"Suggested: *{e.suggested_response}* — <{opp.url}|view on SAM.gov>"
     )
 

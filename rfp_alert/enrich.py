@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 
 import anthropic
@@ -27,7 +28,24 @@ a JSON object (no prose, no markdown fences) with these keys:
 
 
 def enrich(opps: list[Opportunity]) -> list[EnrichedOpportunity]:
-    client = anthropic.Anthropic()
+    try:
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            raise RuntimeError("ANTHROPIC_API_KEY not set")
+        client = anthropic.Anthropic()
+    except Exception as e:
+        log.warning("Enrichment skipped: %s", e)
+        return [
+            EnrichedOpportunity(
+                opportunity=o,
+                summary=None,
+                relevance_score=None,
+                relevance_reasoning=None,
+                suggested_response="monitor",
+                urgent=False,
+                owner=None,
+            )
+            for o in opps
+        ]
     return [_enrich_one(client, opp) for opp in opps]
 
 

@@ -46,7 +46,11 @@ def main(argv=None) -> int:
     log.info("enriched=%d urgent=%d", len(enriched), sum(1 for e in enriched if e.urgent))
 
     digest = format_digest(enriched)
-    dm_targets = [e for e in enriched if e.urgent or e.relevance_score >= 4]
+    dm_targets = [
+        e
+        for e in enriched
+        if e.urgent or (e.relevance_score is not None and e.relevance_score >= 4)
+    ]
 
     if args.dry_run:
         print(digest)
