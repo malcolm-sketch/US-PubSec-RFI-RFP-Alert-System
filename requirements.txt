@@ -1,0 +1,6 @@
+requests
+anthropic
+slack_sdk
+holidays
+PyYAML
+pytest

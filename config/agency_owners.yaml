@@ -1,0 +1,22 @@
+# Agency-name-substring -> owner. Matched case-insensitively against
+# sub_agency first, then agency. Replace with Salesforce lookup (see routing.py).
+
+DEPARTMENT OF DEFENSE:
+  owner_name: Alice Example
+  slack_user_id: U00000001
+
+GENERAL SERVICES ADMINISTRATION:
+  owner_name: Bob Example
+  slack_user_id: U00000002
+
+DEPARTMENT OF HOMELAND SECURITY:
+  owner_name: Carol Example
+  slack_user_id: U00000003
+
+DEPARTMENT OF ENERGY:
+  owner_name: Dave Example
+  slack_user_id: U00000004
+
+default:
+  owner_name: PubSec Team
+  slack_user_id: U00000000
